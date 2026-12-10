@@ -1,0 +1,490 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile with role, grade level, and study preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"] },
+        "gradeLevel": { "type": "integer" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "om", "am"] },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "stream": { "type": "string", "enum": ["general", "natural", "social"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "gradeLevel", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator directory record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AiConfig": {
+      "title": "AiConfig",
+      "description": "Admin-configurable Gemini model settings and request limits.",
+      "type": "object",
+      "properties": {
+        "activeModel": { "type": "string", "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"] },
+        "thinkingLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "dailyRequestsPerUser": { "type": "integer" },
+        "enableTutor": { "type": "boolean" },
+        "enableQuestionGenerator": { "type": "boolean" },
+        "enableStudyPlanner": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activeModel", "thinkingLevel", "dailyRequestsPerUser", "enableTutor", "enableQuestionGenerator", "enableStudyPlanner", "updatedBy", "updatedAt"]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "Ethiopian Grade level 1 through 12.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["Primary", "Middle", "Junior Secondary", "Senior Secondary"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "gradeNumber", "name", "stage", "createdAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Subject belonging to a specific grade.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "code": { "type": "string", "maxLength": 24 },
+        "stream": { "type": "string", "enum": ["general", "natural", "social"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "gradeNumber", "name", "stream", "createdBy", "createdAt"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Curriculum unit inside a subject.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "unitNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "subjectId", "gradeNumber", "unitNumber", "title", "createdBy", "createdAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Curriculum chapter within a unit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "unitId", "subjectId", "chapterNumber", "title", "createdBy", "createdAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Verified lesson material with objectives, notes, examples, and exercises.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "objectives": { "type": "array" },
+        "verifiedNotes": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "examples": { "type": "string", "maxLength": 6000 },
+        "exercises": { "type": "string", "maxLength": 6000 },
+        "sourceCitation": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "verified": { "type": "boolean" },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "chapterId", "subjectId", "gradeNumber", "title", "verifiedNotes", "sourceCitation", "verified", "authorId", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Saved or reviewed educational question generated or authored.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "unitTitle": { "type": "string", "maxLength": 160 },
+        "chapterTitle": { "type": "string", "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "questionType": { "type": "string", "enum": ["mcq", "true_false", "fill_blank", "matching", "short_answer", "essay", "math_problem"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "marks": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["private", "curriculum"] },
+        "reviewed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "gradeNumber", "subjectName", "topic", "questionType", "difficulty", "prompt", "correctAnswer", "explanation", "marks", "visibility", "reviewed", "createdAt"]
+    },
+    "QuestionBank": {
+      "title": "QuestionBank",
+      "description": "Collection of saved questions organized by subject or topic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "questionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "gradeNumber", "subjectName", "questionCount", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Timed examination (unit, chapter, mock, practice, or final).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "examType": { "type": "string", "enum": ["unit", "chapter", "mock", "practice", "final"] },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "durationMinutes": { "type": "integer" },
+        "totalMarks": { "type": "number" },
+        "questions": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["private", "class", "public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "examType", "gradeNumber", "subjectName", "durationMinutes", "totalMarks", "questions", "visibility", "createdAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Completed examination attempt with score report and feedback.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "examTitle": { "type": "string", "maxLength": 160 },
+        "examType": { "type": "string", "enum": ["unit", "chapter", "mock", "practice", "final"] },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "score": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "timeSpentSeconds": { "type": "integer" },
+        "answers": { "type": "array" },
+        "teacherFeedback": { "type": "string", "maxLength": 1500 },
+        "reviewed": { "type": "boolean" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "examId", "studentId", "studentName", "examTitle", "examType", "gradeNumber", "subjectName", "score", "totalMarks", "percentage", "timeSpentSeconds", "answers", "reviewed", "submittedAt", "updatedAt"]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "Daily, weekly, or monthly student study plan with trackable tasks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "horizon": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
+        "gradeNumber": { "type": "integer" },
+        "targetExamDate": { "type": "string", "maxLength": 32 },
+        "hoursPerDay": { "type": "number" },
+        "tasks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "horizon", "gradeNumber", "hoursPerDay", "tasks", "createdAt", "updatedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Class homework assignment created by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "classId", "gradeNumber", "subjectName", "title", "instructions", "dueDate", "createdAt"]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Student submission under a homework assignment.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "responseText": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "status": { "type": "string", "enum": ["submitted", "graded"] },
+        "score": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 1500 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "responseText", "status", "submittedAt", "updatedAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Personal student note/bookmark or verified uploaded curriculum material.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "sourceCitation": { "type": "string", "maxLength": 240 },
+        "bookmarked": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["private", "curriculum"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "gradeNumber", "subjectName", "title", "content", "bookmarked", "visibility", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Spaced-repetition study flashcard owned by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "front": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "back": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "mastered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "gradeNumber", "subjectName", "front", "back", "mastered", "createdAt", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Unlocked student learning milestone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeKey": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "earnedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "badgeKey", "title", "description", "earnedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Teacher-managed class for Ethiopian grade students.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "joinCode": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[A-Z0-9]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "name", "gradeNumber", "subjectName", "joinCode", "createdAt"]
+    },
+    "ClassMember": {
+      "title": "ClassMember",
+      "description": "Enrolled student membership subcollection document inside a class.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "gradeNumber": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "gradeNumber", "joinedAt"]
+    },
+    "TeacherAssignment": {
+      "title": "TeacherAssignment",
+      "description": "Subject and grade assignment record for a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "gradeNumber": { "type": "integer" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "teacherId", "teacherName", "gradeNumber", "subjectName", "assignedBy", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform or class announcement published by teacher or admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "targetGrade": { "type": "integer" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorName", "title", "message", "targetGrade", "createdAt"]
+    },
+    "UserEnrollment": {
+      "title": "UserEnrollment",
+      "description": "Student-owned index of classes the student has joined.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "className": { "type": "string", "maxLength": 140 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "gradeNumber": { "type": "integer" },
+        "teacherId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "subjectName", "gradeNumber", "teacherId", "teacherName", "joinedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing role, grade level, and PII isolated to owner and admin."
+    },
+    "/users/{userId}/enrollments/{classId}": {
+      "schema": { "$ref": "#/entities/UserEnrollment" },
+      "description": "Classes enrolled by the student."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator UIDs."
+    },
+    "/aiConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AiConfig" },
+      "description": "Admin-managed Gemini AI model settings."
+    },
+    "/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/Grade" },
+      "description": "Grade 1-12 definitions."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects per grade."
+    },
+    "/units/{unitId}": {
+      "schema": { "$ref": "#/entities/Unit" },
+      "description": "Units per subject."
+    },
+    "/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Chapters per unit."
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Verified curriculum lessons and uploaded textbook/study content."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Saved practice and curriculum questions."
+    },
+    "/questionBanks/{bankId}": {
+      "schema": { "$ref": "#/entities/QuestionBank" },
+      "description": "Student/teacher question bank collections."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Configured unit, chapter, mock, practice, and final exams."
+    },
+    "/examResults/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Student exam attempts and grading reports."
+    },
+    "/studyPlans/{planId}": {
+      "schema": { "$ref": "#/entities/StudyPlan" },
+      "description": "Student study plans and trackable tasks."
+    },
+    "/homework/{homeworkId}": {
+      "schema": { "$ref": "#/entities/Homework" },
+      "description": "Teacher homework assignments."
+    },
+    "/homework/{homeworkId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/HomeworkSubmission" },
+      "description": "Student homework submissions."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Personal study notes and verified curriculum note uploads."
+    },
+    "/flashcards/{flashcardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "Personal student flashcards."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Earned student achievement records."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Teacher-led classes."
+    },
+    "/classes/{classId}/members/{studentId}": {
+      "schema": { "$ref": "#/entities/ClassMember" },
+      "description": "Students enrolled in a class."
+    },
+    "/teacherAssignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/TeacherAssignment" },
+      "description": "Teacher subject/grade assignments."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "School/class announcements."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "E-STUDY",
+  "description": "Complete AI education platform for Ethiopian students from Grade 1 to Grade 12 powered by Google Gemini and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
